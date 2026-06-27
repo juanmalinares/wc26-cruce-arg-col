@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Somos 26 — ARG × COL · Cruce posible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --noir:#0C0B09;        /* warm near-black (poster ink) */
+    --noir2:#161310;       /* panel */
+    --noir3:#1F1A14;       /* raised */
+    --bone:#ECE4D2;        /* warm paper */
+    --bone-d:#B7AE9A;      /* muted paper */
+    --faint:#7C7363;
+    --line:#332C22;
+    --gold-1:#8A6A1C; --gold-2:#E7C766; --gold-3:#C9A227; --gold-4:#F4E3A6;
+    --pitch:#13351F;       /* malachite / field */
+    --pitch-2:#0F2A19;
+    --chalk:#E8EFE3;
+    --chalk-d:#9DB4A2;
+    --arg:#74B8E6;         /* celeste */
+    --col:#F2C200;         /* amarillo COL */
+    --red:#C8462E;         /* brick poster red (España/riesgo) */
+    --gold-grad:linear-gradient(125deg,#8A6A1C 0%,#E7C766 32%,#C9A227 52%,#F4E3A6 70%,#9A7B22 100%);
+    /* constants (same in both themes) */
+    --arg-board:#74B8E6; --col-board:#F2C200;
+    --ok:#7FCBA0;
+    --grid-line:rgba(236,228,210,.018);
+    --mark-ink:#ECE4D2;
+    --gold-grad-board:linear-gradient(125deg,#8A6A1C,#E7C766 40%,#C9A227 60%,#F4E3A6 75%,#9A7B22);
+    --bx-fill:#1A1611;
+  }
+  [data-theme="light"]{
+    --noir:#E9E1CE;        /* warm paper page */
+    --noir2:#F8F3E7;       /* raised paper card */
+    --noir3:#FFFFFF;
+    --bone:#1C160D;        /* ink text */
+    --bone-d:#5C5444;
+    --faint:#8A8270;
+    --line:#DAD0B7;
+    --gold-1:#7A5E12; --gold-2:#B8902A; --gold-3:#94740F; --gold-4:#6E5210;
+    --gold-grad:linear-gradient(125deg,#6E5210 0%,#C49A2A 40%,#9A7B12 60%,#7A5E12 100%);
+    --arg:#2C7CB8;         /* legible celeste on paper */
+    --col:#A6760A;         /* legible amber on paper */
+    --ok:#2E8B57;
+    --grid-line:rgba(26,21,14,.05);
+    --mark-ink:#231C10;
+    --bx-fill:#FFFFFF;
+    /* pitch + chalk stay as-is: the tactics board is a green panel on paper */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--noir);color:var(--bone);
+    font-family:'Archivo',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;
+    position:relative;overflow-x:hidden;
+  }
+  /* faint pitch-line texture */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background:
+      repeating-linear-gradient(0deg,transparent 0 38px,var(--grid-line) 38px 39px),
+      repeating-linear-gradient(90deg,transparent 0 38px,var(--grid-line) 38px 39px);}
+  .wrap{max-width:1060px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(14px,4vw,28px) 70px;
+    position:relative;z-index:1}
+
+  .mono{font-family:'Space Mono',monospace}
+  .disp{font-family:'Archivo Black',sans-serif;font-weight:400}
+  .goldtext{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* theme transition + theme toggle */
+  body,.ticket,.step,.verdict,.qcard,.fc,.rband,.preset,.seg button,.board{
+    transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+  .mark26 .ink{fill:var(--mark-ink)}
+  .tl-right{display:flex;align-items:center;gap:14px}
+  .tl-meta{color:var(--faint)}
+  @media(max-width:520px){.tl-meta{display:none}}
+  .themebtn{display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+    font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--bone-d);background:var(--noir2);border:1px solid var(--line);
+    border-radius:16px 4px 16px 4px;padding:6px 11px;transition:.15s}
+  .themebtn:hover{border-color:var(--gold-3);color:var(--bone)}
+  .themebtn:focus-visible{outline:2px solid var(--gold-3);outline-offset:2px}
+  .themebtn .ti{font-size:13px;line-height:1;color:var(--gold-3)}
+
+  /* ---------------- HERO POSTER ---------------- */
+  .hero{position:relative;padding-top:6px}
+  .topline{display:flex;justify-content:space-between;align-items:center;
+    font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--faint);border-bottom:1px solid var(--line);padding-bottom:12px;flex-wrap:wrap;gap:8px}
+  .topline .somos{color:var(--gold-3);letter-spacing:.3em}
+  .herohead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-top:22px}
+  h1.poster{font-family:'Archivo Black',sans-serif;line-height:.86;letter-spacing:-.01em;
+    text-transform:uppercase;font-size:clamp(40px,11vw,104px)}
+  h1.poster .l1{color:var(--arg);display:block}
+  h1.poster .x{display:block;font-size:.42em;color:var(--faint);margin:.06em 0;letter-spacing:.04em}
+  h1.poster .l2{color:var(--col);display:block}
+  /* modular 26 mark */
+  .mark26{flex:0 0 auto;width:clamp(72px,16vw,128px);height:clamp(72px,16vw,128px);opacity:.95}
+  .herofoot{margin-top:18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .goldrule{height:4px;flex:1;min-width:120px;background:var(--gold-grad);border-radius:2px}
+  .herofoot .tag{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--bone-d)}
+  .lede{margin-top:18px;color:var(--bone-d);font-size:clamp(14px,2.3vw,17px);max-width:64ch}
+  .lede b{color:var(--bone)}
+
+  /* ---------------- TICKET CONTROLS ---------------- */
+  .deck{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 6px}
+  @media(max-width:640px){.deck{grid-template-columns:1fr}}
+  .ticket{position:relative;background:var(--noir2);border:1px solid var(--line);
+    border-radius:20px 4px 20px 4px;padding:16px 18px 18px;overflow:hidden}
+  .ticket::before{content:"";position:absolute;top:0;bottom:0;left:46px;width:1px;
+    background:repeating-linear-gradient(180deg,var(--line) 0 5px,transparent 5px 11px);opacity:.5}
+  .ticket .stub{position:absolute;left:0;top:0;bottom:0;width:46px;
+    display:flex;align-items:center;justify-content:center}
+  .ticket .stub span{font-family:'Archivo Black',sans-serif;font-size:13px;writing-mode:vertical-rl;
+    transform:rotate(180deg);letter-spacing:.14em;text-transform:uppercase}
+  .ticket.arg .stub span{color:var(--arg)} .ticket.col .stub span{color:var(--col)}
+  .tbody{padding-left:42px}
+  .trow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .trow .mt{font-family:'Archivo Black',sans-serif;font-size:18px;text-transform:uppercase;letter-spacing:.01em}
+  .trow .od{font-family:'Space Mono',monospace;font-size:10px;color:var(--faint);letter-spacing:.05em}
+  .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .seg button{font-family:'Archivo',sans-serif;font-weight:700;font-size:12px;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--bone-d);background:var(--noir);border:1px solid var(--line);
+    border-radius:11px 3px 11px 3px;padding:10px 4px;cursor:pointer;transition:.15s}
+  .seg button:hover{border-color:var(--faint);color:var(--bone)}
+  .seg button:focus-visible{outline:2px solid var(--gold-3);outline-offset:2px}
+  .ticket.arg .seg button.active{background:rgba(116,184,230,.14);border-color:var(--arg);color:var(--arg)}
+  .ticket.col .seg button.active{background:rgba(242,194,0,.14);border-color:var(--col);color:var(--col)}
+  .tpos{margin-top:11px;font-size:12px;color:var(--bone-d);font-family:'Space Mono',monospace;letter-spacing:.02em}
+  .tpos b{font-family:'Archivo Black',sans-serif;letter-spacing:.02em}
+  .ticket.arg .tpos b{color:var(--arg)} .ticket.col .tpos b{color:var(--col)}
+
+  .presets{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 4px;align-items:center}
+  .presets .lbl{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--faint)}
+  .preset{font-family:'Archivo',sans-serif;font-weight:600;font-size:12px;color:var(--bone-d);
+    background:transparent;border:1px solid var(--line);border-radius:18px 5px 18px 5px;padding:7px 14px;
+    cursor:pointer;transition:.15s}
+  .preset:hover{border-color:var(--gold-3);color:var(--bone)}
+  .preset:focus-visible{outline:2px solid var(--gold-3);outline-offset:2px}
+
+  /* ---------------- VERDICT BANNER ---------------- */
+  .verdict{position:relative;margin:22px 0 8px;border-radius:24px 6px 24px 6px;overflow:hidden;
+    border:1px solid var(--line);background:var(--noir2);padding:24px 22px}
+  .verdict .glow{position:absolute;inset:0;opacity:.5;pointer-events:none;
+    background:radial-gradient(80% 120% at 0% 0%,rgba(116,184,230,.16),transparent 55%),
+               radial-gradient(80% 120% at 100% 100%,rgba(242,194,0,.14),transparent 55%)}
+  .verdict.final .glow{background:radial-gradient(80% 120% at 0% 0%,rgba(116,184,230,.14),transparent 55%),
+               radial-gradient(70% 120% at 50% 120%,rgba(200,70,46,.2),transparent 55%),
+               radial-gradient(80% 120% at 100% 0%,rgba(242,194,0,.12),transparent 55%)}
+  .verdict .kicker{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--gold-3);position:relative}
+  .verdict.final .kicker{color:var(--red)}
+  .verdict h2{font-family:'Archivo Black',sans-serif;text-transform:uppercase;line-height:.9;
+    font-size:clamp(30px,7vw,58px);margin:8px 0 10px;position:relative}
+  .verdict h2 em{font-style:normal}
+  .verdict .sub{position:relative;color:var(--bone-d);font-size:14.5px;max-width:62ch}
+  .verdict .sub b{color:var(--bone)}
+  .verdict .state{position:relative;margin-top:14px;display:flex;gap:18px;flex-wrap:wrap;
+    font-family:'Space Mono',monospace;font-size:11px;color:var(--faint);letter-spacing:.03em}
+  .verdict .state b{color:var(--bone)}
+
+  /* ---------------- ROUTES ---------------- */
+  .routes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  @media(max-width:640px){.routes{grid-template-columns:1fr}}
+  .rcol{display:flex;flex-direction:column;gap:11px}
+  .rband{border-radius:14px 4px 14px 4px;padding:12px 16px;display:flex;justify-content:space-between;
+    align-items:center;border:1px solid var(--line)}
+  .rband .nm{font-family:'Archivo Black',sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.03em}
+  .rband .pp{font-family:'Space Mono',monospace;font-size:10px;color:var(--faint);letter-spacing:.06em}
+  .rband.arg{background:rgba(116,184,230,.1);border-color:rgba(116,184,230,.34)} .rband.arg .nm{color:var(--arg)}
+  .rband.col{background:rgba(242,194,0,.1);border-color:rgba(242,194,0,.34)} .rband.col .nm{color:var(--col)}
+
+  .step{position:relative;background:var(--noir2);border:1px solid var(--line);
+    border-radius:16px 4px 16px 4px;padding:13px 15px}
+  .step .rl{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:5px}
+  .step .opp{font-family:'Archivo Black',sans-serif;font-size:17px;line-height:1.05;text-transform:uppercase;
+    color:var(--bone)}
+  .step .meta{font-size:11.5px;color:var(--bone-d);margin-top:4px}
+  .step .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.07em;text-transform:uppercase;
+    padding:3px 8px;border-radius:12px 3px 12px 3px;border:1px solid var(--line);color:var(--bone-d)}
+  .chip.ok{color:var(--ok);border-color:rgba(127,203,160,.4);background:rgba(127,203,160,.08)}
+  .chip.warn{color:var(--col);border-color:rgba(242,194,0,.35);background:rgba(242,194,0,.08)}
+  .chip.risk{color:var(--red);border-color:rgba(200,70,46,.45);background:rgba(200,70,46,.1)}
+  .step.clash{border-color:transparent;background:
+      radial-gradient(120% 160% at 0% 0%,rgba(116,184,230,.16),transparent 60%),
+      radial-gradient(120% 160% at 100% 100%,rgba(242,194,0,.16),transparent 60%),var(--noir2)}
+  .step.clash::after{content:"";position:absolute;inset:0;border-radius:16px 4px 16px 4px;padding:1.5px;
+    background:var(--gold-grad);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude}
+  .step.clash .opp{color:var(--gold-4)}
+  .step.risk{border-color:rgba(200,70,46,.4)}
+  .step .rk{margin-top:8px;font-size:11px;color:var(--red);border-top:1px dashed rgba(200,70,46,.34);padding-top:7px}
+
+  /* ---------------- SECTION HEADER ---------------- */
+  .sec{margin:50px 0 18px}
+  .sec .eye{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.24em;text-transform:uppercase;
+    color:var(--gold-3);display:flex;align-items:center;gap:10px}
+  .sec .eye::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--gold-1),transparent)}
+  .sec h2{font-family:'Archivo Black',sans-serif;text-transform:uppercase;font-size:clamp(24px,5vw,40px);
+    line-height:.95;margin-top:8px}
+  .sec p{color:var(--bone-d);font-size:13.5px;margin-top:6px;max-width:70ch}
+
+  /* ---------------- TACTICS BOARD (full bracket) ---------------- */
+  .board{position:relative;border-radius:20px;padding:clamp(16px,3vw,26px);overflow:hidden;
+    background:
+      radial-gradient(120% 80% at 50% -10%,rgba(255,255,255,.05),transparent 60%),
+      linear-gradient(180deg,var(--pitch),var(--pitch-2));
+    border:1px solid rgba(232,239,227,.12)}
+  /* chalk field lines */
+  .board::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background:
+      repeating-linear-gradient(0deg,transparent 0 32px,rgba(232,239,227,.04) 32px 33px),
+      repeating-linear-gradient(90deg,transparent 0 32px,rgba(232,239,227,.04) 32px 33px);}
+  .board .centerline{position:absolute;left:50%;top:18px;bottom:18px;width:1px;
+    background:rgba(232,239,227,.18);transform:translateX(-.5px)}
+  @media(max-width:760px){.board .centerline{display:none}}
+  .quartergrid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.quartergrid{grid-template-columns:1fr}}
+  .qcard{position:relative;border:1.5px solid rgba(232,239,227,.22);border-radius:6px;
+    padding:14px 14px 12px;background:rgba(8,24,15,.34);transition:.25s}
+  .qcard.dim{opacity:.42}
+  .qcard.live-arg{border-color:var(--arg-board);box-shadow:0 0 0 1px rgba(116,184,230,.35),0 0 26px -8px rgba(116,184,230,.5)}
+  .qcard.live-col{border-color:var(--col-board);box-shadow:0 0 0 1px rgba(242,194,0,.32),0 0 26px -8px rgba(242,194,0,.45)}
+  .qcard.live-both{border-color:transparent}
+  .qcard.live-both::after{content:"";position:absolute;inset:0;border-radius:6px;padding:1.5px;
+    background:var(--gold-grad-board);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude}
+  .qhead{display:flex;justify-content:space-between;align-items:baseline}
+  .qhead .qid{font-family:'Archivo Black',sans-serif;font-size:16px;text-transform:uppercase;
+    letter-spacing:.03em;color:var(--chalk)}
+  .qhead .qf{font-family:'Space Mono',monospace;font-size:9.5px;color:var(--chalk-d);letter-spacing:.08em}
+  .qsemi{font-family:'Space Mono',monospace;font-size:9px;color:var(--chalk-d);text-transform:uppercase;
+    letter-spacing:.1em;margin:2px 0 9px}
+  .qmatch{display:flex;align-items:center;gap:8px;padding:5px 0;
+    border-top:1px solid rgba(232,239,227,.12);font-size:12.5px;color:var(--chalk-d)}
+  .qmatch .code{font-family:'Space Mono',monospace;font-size:9px;color:rgba(232,239,227,.4);min-width:28px}
+  .qmatch .teams{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .qmatch .vs{font-size:10px;color:rgba(232,239,227,.4)}
+  .qteam{color:var(--chalk)}
+  .qteam.arg{color:var(--arg-board);font-weight:700} .qteam.col{color:var(--col-board);font-weight:700}
+  .qpill{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.05em;padding:1px 5px;
+    border-radius:8px;margin-left:3px}
+  .qpill.arg{background:rgba(116,184,230,.18);color:var(--arg-board)} .qpill.col{background:rgba(242,194,0,.18);color:var(--col-board)}
+  .qheavy{font-size:10.5px;color:var(--chalk-d);margin-top:8px}
+  .qheavy b{color:var(--chalk)}
+  .qfoot{margin-top:6px;font-family:'Space Mono',monospace;font-size:8.5px;color:rgba(232,239,227,.4);
+    text-transform:uppercase;letter-spacing:.06em}
+
+  .finalrow{display:flex;justify-content:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .fc{border:1px solid var(--line);border-radius:14px 4px 14px 4px;padding:12px 18px;text-align:center;
+    background:var(--noir2)}
+  .fc .l{font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .fc .v{font-family:'Archivo Black',sans-serif;font-size:15px;text-transform:uppercase;margin-top:3px}
+  .fc.cup{border-color:var(--gold-1)} .fc.cup .v{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* ---------------- FOOT ---------------- */
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:30px;padding-top:18px;
+    border-top:1px solid var(--line);font-size:12px;color:var(--bone-d)}
+  .legend span{display:flex;gap:7px;align-items:center}
+  .sw{width:10px;height:10px;border-radius:3px 1px 3px 1px;display:inline-block}
+  .foot{font-family:'Space Mono',monospace;font-size:10.5px;color:var(--faint);margin-top:18px;line-height:1.8}
+
+  /* ---------------- BRACKET TREE (cruces) ---------------- */
+  .brktree{margin-top:16px;border:1px solid var(--line);border-radius:18px;background:var(--noir2);
+    padding:12px;overflow-x:auto;position:relative}
+  .brktree svg{display:block;min-width:780px;width:100%;height:auto}
+  .brk .conn{fill:none;stroke:var(--faint);stroke-width:1.3;opacity:.45}
+  .brk .conn.arg{stroke:var(--arg-board);stroke-width:2.2;opacity:1}
+  .brk .conn.col{stroke:var(--col-board);stroke-width:2.2;opacity:1}
+  .brk .conn.gold{stroke:var(--gold-3);stroke-width:2.7;opacity:1}
+  .brk .bx{fill:var(--bx-fill);stroke:var(--line);stroke-width:1}
+  .brk .bx.arg{stroke:var(--arg-board);stroke-width:2}
+  .brk .bx.col{stroke:var(--col-board);stroke-width:2}
+  .brk .bx.gold{stroke:var(--gold-3);stroke-width:2.5}
+  .brk text{font-family:'Space Mono',monospace}
+  .brk .team{font-family:'Archivo',sans-serif;font-weight:600;fill:var(--bone);font-size:9.5px}
+  .brk .sub{fill:var(--bone-d);font-size:8.5px}
+  .brk .code{fill:var(--faint);font-size:7.5px}
+  .brk .lab{fill:var(--gold-3);font-size:9px;letter-spacing:.14em;font-weight:700}
+  .brk .mcode{font-family:'Archivo Black',sans-serif;fill:var(--bone);font-size:11px}
+  .brk .pname{font-family:'Archivo Black',sans-serif;fill:var(--bone);font-size:9px}
+  .brk .mtag{font-size:8px;fill:var(--bone-d)}
+  .brk .t-arg{fill:var(--arg)} .brk .t-col{fill:var(--col)} .brk .t-gold{fill:var(--gold-3)}
+  .brk .pm{fill:#C9A227;fill-opacity:.05}
+  .brk .cup{font-family:'Archivo Black',sans-serif;font-size:12px}
+
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="topline">
+      <span class="somos">#Somos26</span>
+      <div class="tl-right">
+        <span class="tl-meta">USA · CAN · MEX · 2026</span>
+        <button class="themebtn" id="themeBtn" aria-pressed="false" aria-label="Cambiar entre tema oscuro y claro">
+          <span class="ti">☾</span><span class="tlabel">Oscuro</span>
+        </button>
+      </div>
+    </div>
+    <div class="herohead">
+      <h1 class="poster"><span class="l1">Argentina</span><span class="x">cruce posible</span><span class="l2">Colombia</span></h1>
+      <!-- modular "26" mark: squares + quarter circles -->
+      <svg class="mark26" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#8A6A1C"/><stop offset=".5" stop-color="#E7C766"/><stop offset="1" stop-color="#9A7B22"/>
+        </linearGradient></defs>
+        <rect x="4" y="4" width="20" height="20" fill="url(#g)"/>
+        <path class="ink" d="M52 4 A20 20 0 0 1 32 24 L32 4 Z" fill="#ECE4D2"/>
+        <rect class="ink" x="56" y="4" width="20" height="20" fill="#ECE4D2"/>
+        <path d="M96 24 A20 20 0 0 1 76 4 L96 4 Z" fill="url(#g)"/>
+        <path class="ink" d="M4 52 A20 20 0 0 1 24 32 L24 52 Z" fill="#ECE4D2"/>
+        <rect x="32" y="32" width="20" height="20" fill="url(#g)"/>
+        <rect class="ink" x="56" y="32" width="20" height="20" fill="#ECE4D2" opacity=".5"/>
+        <path class="ink" d="M96 32 L96 52 A20 20 0 0 0 76 32 Z" fill="#ECE4D2"/>
+        <rect class="ink" x="4" y="60" width="20" height="20" fill="#ECE4D2" opacity=".5"/>
+        <path d="M52 80 A20 20 0 0 0 32 60 L32 80 Z" fill="url(#g)"/>
+        <rect x="56" y="60" width="20" height="20" fill="url(#g)"/>
+        <rect class="ink" x="76" y="76" width="20" height="20" fill="#ECE4D2"/>
+      </svg>
+    </div>
+    <div class="herofoot">
+      <span class="goldrule"></span>
+      <span class="tag">Octavos a la final · al 27·jun</span>
+    </div>
+    <p class="lede">Elegí qué pasa hoy en cada partido y mirá cómo se reordena el cuadro. La pregunta de fondo: <b>¿dónde se cruzan Argentina y Colombia?</b></p>
+  </header>
+
+  <!-- TICKETS -->
+  <div class="deck">
+    <div class="ticket arg">
+      <div class="stub"><span>Grupo J</span></div>
+      <div class="tbody">
+        <div class="trow"><span class="mt">ARG vs Jordania</span><span class="od">86 / 10 / 4</span></div>
+        <div class="seg" data-team="arg">
+          <button data-out="win">Gana</button><button data-out="draw">Empata</button><button data-out="lose">Pierde</button>
+        </div>
+        <div class="tpos" id="argPos"></div>
+      </div>
+    </div>
+    <div class="ticket col">
+      <div class="stub"><span>Grupo K</span></div>
+      <div class="tbody">
+        <div class="trow"><span class="mt">COL vs Portugal</span><span class="od">27 / 25 / 48</span></div>
+        <div class="seg" data-team="col">
+          <button data-out="win">Gana</button><button data-out="draw">Empata</button><button data-out="lose">Pierde</button>
+        </div>
+        <div class="tpos" id="colPos"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="presets">
+    <span class="lbl">Atajos</span>
+    <button class="preset" data-a="win" data-c="win">Los dos ganan</button>
+    <button class="preset" data-a="draw" data-c="draw">Empatan los dos</button>
+    <button class="preset" data-a="win" data-c="lose">Gana ARG · pierde COL</button>
+    <button class="preset" data-a="lose" data-c="lose">Pierden los dos</button>
+  </div>
+
+  <!-- VERDICT -->
+  <div class="verdict" id="cross"><div class="glow"></div></div>
+
+  <!-- ROUTES -->
+  <div class="routes">
+    <div class="rcol" id="argRoute"></div>
+    <div class="rcol" id="colRoute"></div>
+  </div>
+
+  <!-- TACTICS BOARD -->
+  <div class="sec">
+    <div class="eye">El cuadro · pizarra</div>
+    <h2>Los cuatro cuartos</h2>
+    <p>32 equipos, 4 cuartos, 4 semifinalistas. Iluminado, el/los cuarto(s) donde caen Argentina y Colombia según el resultado de hoy. Colombia cambia de cuarto si pierde.</p>
+  </div>
+
+  <div class="board">
+    <div class="centerline"></div>
+    <div class="quartergrid" id="quarters"></div>
+  </div>
+
+  <div class="finalrow">
+    <div class="fc"><div class="l">Semi sup · M101</div><div class="v">Cuarto A vs B</div></div>
+    <div class="fc"><div class="l">Semi inf · M102</div><div class="v">Cuarto C vs D</div></div>
+    <div class="fc cup"><div class="l">Final · 19 jul · MetLife</div><div class="v">La Copa</div></div>
+  </div>
+
+  <!-- BRACKET TREE -->
+  <div class="sec">
+    <div class="eye">El cuadro · cruces</div>
+    <h2>El árbol completo</h2>
+    <p>Las 16 llaves de 32avos encadenadas hasta la final, con el <b>favorito proyectado</b> en cada cruce (heurístico, por fuerza relativa). Resaltado, el recorrido de Argentina (celeste) y Colombia (amarillo); en oro, el punto donde se cruzan según el resultado de hoy.</p>
+  </div>
+  <div class="brktree" id="bracketTree"></div>
+
+  <div class="legend">
+    <span><i class="sw" style="background:var(--arg)"></i>Argentina</span>
+    <span><i class="sw" style="background:var(--col)"></i>Colombia</span>
+    <span><i class="sw" style="background:var(--gold-3)"></i>Cruce ARG×COL</span>
+    <span><i class="sw" style="background:var(--red)"></i>Riesgo / España</span>
+  </div>
+  <div class="foot">
+    M## = nº de partido del cuadro oficial FIFA. Octavos en adelante dependen del cierre de grupos y del ranking de los 8 mejores terceros (495 combinaciones). Proyecciones al 27·jun·2026.<br>
+    Identidad inspirada en el sistema visual del FIFA World Cup 26 — construcción modular del "26", paleta negro·hueso·oro, verde malaquita.
+  </div>
+
+</div>
+
+<script>
+let arg='win', col='win';
+const $=s=>document.querySelector(s);
+
+function argRoute(){
+  const colFirst=col!=='lose';
+  const cards=[
+    {round:'32avos · 3 jul',opp:'vs Cabo Verde',meta:'2° Grupo H · M86 · Hard Rock, Miami',chip:'Confirmado',tone:'ok'},
+    {round:'Octavos',opp:'vs Australia / Egipto–Irán',meta:'gan. 2°D vs 2°G · M88 → M95',chip:'Accesible',tone:'ok'},
+    colFirst
+      ? {round:'Cuartos · M100',opp:'vs COLOMBIA',meta:'mismo cuarto (D) · cruce sudamericano',cls:'clash'}
+      : {round:'Cuartos · M100',opp:'vs rama de Suiza',meta:'Colombia quedó en la otra mitad'},
+    {round:'Semifinal · M102',opp:'vs Brasil / México',meta:'ganador del Cuarto C'},
+    {round:'Final · M104',opp:'vs España / Francia / Alemania',meta:'rival de la mitad superior'}
+  ];
+  if(arg==='lose'){
+    cards[0].rk='Igual sale 1° (DG +5). Solo si colapsa la diferencia y cae a 2° → vs España en 32avos y se muda a la rama B.';
+    cards[0].chip='1° casi seguro';cards[0].tone='warn';
+  }
+  return cards;
+}
+function colRoute(){
+  if(col==='lose'){
+    return [
+      {round:'32avos',opp:'vs Ghana / Inglaterra',meta:'2° Grupo L · M83 · rama de España',chip:'Más duro',tone:'warn'},
+      {round:'Octavos',opp:'vs España',meta:'gan. M84 · M93',chip:'Muy duro',tone:'risk'},
+      {round:'Cuartos · M98',opp:'vs rama de España',meta:'mitad superior del cuadro'},
+      {round:'Con Argentina',opp:'recién en la FINAL',meta:'quedan en mitades opuestas',cls:'clash'}
+    ];
+  }
+  return [
+    {round:'32avos · 3 jul',opp:'vs mejor 3° (Croacia/Ecuador)',meta:'D/E/I/L · M87 · Arrowhead, Kansas City',chip:'Accesible',tone:'ok'},
+    {round:'Octavos',opp:'vs Suiza',meta:'1° Grupo B · M85 → M96',chip:'Duro pero jugable',tone:'warn'},
+    {round:'Cuartos · M100',opp:'vs ARGENTINA',meta:'mismo cuarto (D) · cruce sudamericano',cls:'clash'},
+    {round:'Semifinal · M102',opp:'vs Brasil / México',meta:'ganador del Cuarto C'},
+    {round:'Final · M104',opp:'vs España / Francia / Alemania',meta:'rival de la mitad superior'}
+  ];
+}
+function stepHTML(r){
+  return `<div class="step ${r.cls||''} ${r.rk?'risk':''}">
+    <div class="rl">${r.round}</div>
+    <div class="opp">${r.opp}</div>
+    ${r.meta?`<div class="meta">${r.meta}</div>`:''}
+    ${r.chip?`<div class="chips"><span class="chip ${r.tone||''}">${r.chip}</span></div>`:''}
+    ${r.rk?`<div class="rk">⚠ ${r.rk}</div>`:''}
+  </div>`;
+}
+
+function quarters(){
+  const colFirst=col!=='lose';
+  const K1=colFirst?{t:'Colombia',pill:'col'}:{t:'Portugal'};
+  const K2=colFirst?{t:'Portugal'}:{t:'Colombia',pill:'col'};
+  return [
+    {id:'Cuarto A',qf:'QF M97',semi:'→ Semi superior',heavy:'Francia · Alemania · P. Bajos',
+     m:[['M73',{t:'Sudáfrica'},{t:'Canadá'}],['M75',{t:'P. Bajos'},{t:'Marruecos'}],
+        ['M74',{t:'Alemania'},{t:'3° (Paraguay)'}],['M77',{t:'Francia'},{t:'3° (Suecia)'}]]},
+    {id:'Cuarto B',qf:'QF M98',semi:'→ Semi superior',heavy:'España · EE.UU.',
+     m:[['M81',{t:'EE.UU.'},{t:'3° (Bosnia)'}],['M82',{t:'Bélgica/Egipto'},{t:'3°'}],
+        ['M83',K2,{t:'Ghana/Ing.'}],['M84',{t:'España'},{t:'2°J'}]]},
+    {id:'Cuarto C',qf:'QF M99',semi:'→ Semi inferior',heavy:'Brasil · Inglaterra · México',
+     m:[['M76',{t:'Brasil'},{t:'Japón'}],['M78',{t:'C. Marfil'},{t:'Noruega'}],
+        ['M79',{t:'México'},{t:'3°'}],['M80',{t:'Inglaterra'},{t:'3°'}]]},
+    {id:'Cuarto D',qf:'QF M100',semi:'→ Semi inferior',heavy:'Argentina · Suiza · Colombia',
+     m:[['M86',{t:'Argentina',pill:'arg'},{t:'Cabo Verde'}],['M88',{t:'Australia'},{t:'Egipto/Irán'}],
+        ['M85',{t:'Suiza'},{t:'3°'}],['M87',K1,{t:'3°'}]]}
+  ];
+}
+function teamHTML(o){
+  if(o.pill==='arg')return `<span class="qteam arg">${o.t}<span class="qpill arg">ARG</span></span>`;
+  if(o.pill==='col')return `<span class="qteam col">${o.t}<span class="qpill col">COL</span></span>`;
+  return `<span class="qteam">${o.t}</span>`;
+}
+function quarterHTML(q){
+  const colFirst=col!=='lose';
+  let cls='qcard';
+  if(q.id==='Cuarto D') cls += colFirst?' live-both':' live-arg';
+  else if(q.id==='Cuarto B') cls += colFirst?' dim':' live-col';
+  else cls+=' dim';
+  const rows=q.m.map(([code,a,b])=>
+    `<div class="qmatch"><span class="code">${code}</span>
+       <span class="teams">${teamHTML(a)}<span class="vs">vs</span>${teamHTML(b)}</span></div>`).join('');
+  return `<div class="${cls}">
+    <div class="qhead"><span class="qid">${q.id}</span><span class="qf">${q.qf}</span></div>
+    <div class="qsemi">${q.semi}</div>${rows}
+    <div class="qheavy">Candidatos: <b>${q.heavy}</b></div>
+    <div class="qfoot">${q.qf} · gana el cuarto = semifinalista</div>
+  </div>`;
+}
+
+function buildBracket(){
+  const colFirst=col!=='lose';
+  const K1=colFirst?'Colombia':'Portugal';
+  const K2=colFirst?'Portugal':'Colombia';
+  const r32=[
+    [74,'Alemania','3° Paraguay'],[77,'Francia','3° Suecia'],
+    [73,'Sudáfrica','Canadá'],[75,'P. Bajos','Marruecos'],
+    [83,K2,'Ghana/Ing.'],[84,'España','2°J'],
+    [81,'EE.UU.','3° Bosnia'],[82,'Bélg./Egipto','3°'],
+    [76,'Brasil','Japón'],[78,'C. Marfil','Noruega'],
+    [79,'México','3°'],[80,'Inglaterra','3°'],
+    [86,'Argentina','Cabo Verde'],[88,'Australia','Egipto/Irán'],
+    [85,'Suiza','3°'],[87,K1,'3°']
+  ];
+  const r16c=[89,90,93,94,91,92,95,96];
+  const qfc=[97,98,99,100];
+  const sfc=[101,102];
+  const c32=i=>60+i*52, c16=j=>86+104*j, cqf=k=>138+208*k, csf=m=>242+416*m, cfin=450;
+  const X={r32:6,r16:212,qf:396,sf:580,fin:764}, W={r32:160,r16:128,qf:128,sf:128,fin:150};
+
+  const STR={'Alemania':86,'3° Paraguay':58,'Francia':93,'3° Suecia':66,'Sudáfrica':55,'Canadá':62,
+    'P. Bajos':85,'Marruecos':76,'Portugal':84,'Colombia':79,'Ghana/Ing.':70,'España':92,'2°J':60,
+    'EE.UU.':70,'3° Bosnia':57,'Bélg./Egipto':78,'3°':60,'Brasil':90,'Japón':71,'C. Marfil':65,
+    'Noruega':69,'México':72,'Inglaterra':88,'Argentina':95,'Cabo Verde':50,'Australia':60,
+    'Egipto/Irán':62,'Suiza':73};
+  const sv=n=>STR[n]!==undefined?STR[n]:60;
+  const up=arr=>{const o=[];for(let i=0;i<arr.length;i+=2)o.push(sv(arr[i])>=sv(arr[i+1])?arr[i]:arr[i+1]);return o;};
+  const fav32=r32.map(m=>sv(m[1])>=sv(m[2])?m[1]:m[2]);
+  const fav16=up(fav32), favqf=up(fav16), favsf=up(favqf), champ=up(favsf)[0];
+
+  const A=new Set(['r32:12','r16:6','qf:3','sf:1','fin:0']);
+  const C=colFirst?new Set(['r32:15','r16:7','qf:3','sf:1','fin:0'])
+                  :new Set(['r32:4','r16:2','qf:1','sf:0','fin:0']);
+  const edge=(cc,ci,pc,pi)=>{const a=A.has(cc+':'+ci)&&A.has(pc+':'+pi),b=C.has(cc+':'+ci)&&C.has(pc+':'+pi);return a&&b?'gold':a?'arg':b?'col':'';};
+  const node=(c,i)=>{const k=c+':'+i,a=A.has(k),b=C.has(k);return a&&b?'gold':a?'arg':b?'col':'';};
+
+  let gray='', hi='';
+  const seg=(d,cls)=>{const p=`<path class="conn ${cls}" d="${d}"/>`;if(cls)hi+=p;else gray+=p;};
+  function level(n,cFn,pFn,cr,bus,pl,cc,pc){
+    for(let j=0;j<n;j++){
+      const a=cFn(2*j),b=cFn(2*j+1),p=pFn(j);
+      seg(`M${cr} ${a} H${bus} V${p}`, edge(cc,2*j,pc,j));
+      seg(`M${cr} ${b} H${bus} V${p}`, edge(cc,2*j+1,pc,j));
+      seg(`M${bus} ${p} H${pl}`, node(pc,j));
+    }
+  }
+  level(8,c32,c16,X.r32+W.r32,186,X.r16,'r32','r16');
+  level(4,c16,cqf,X.r16+W.r16,368,X.qf,'r16','qf');
+  level(2,cqf,csf,X.qf+W.qf,552,X.sf,'qf','sf');
+  level(1,csf,()=>cfin,X.sf+W.sf,736,X.fin,'sf','fin');
+
+  let boxes='';
+  const tcls=t=>t==='Argentina'?'team t-arg':t==='Colombia'?'team t-col':'team';
+  // R32
+  r32.forEach((m,i)=>{const y=c32(i)-22,nc=node('r32',i);
+    boxes+=`<rect class="bx ${nc}" x="${X.r32}" y="${y}" width="${W.r32}" height="44" rx="4"/>`+
+      `<text class="${tcls(m[1])}" x="${X.r32+9}" y="${c32(i)-3}">${m[1]}</text>`+
+      `<text class="sub ${m[2]==='Colombia'?'t-col':''}" x="${X.r32+9}" y="${c32(i)+12}">${m[2]}</text>`+
+      `<text class="code" x="${X.r32+W.r32-6}" y="${y+11}" text-anchor="end">M${m[0]}</text>`;});
+  // deeper boxes — projected favourite per slot
+  function deep(colk,centers,codes,favs){
+    centers.forEach((cy,j)=>{const x=X[colk],w=W[colk],y=cy-20,nc=node(colk,j);
+      const isCruce=nc==='gold';
+      const name=isCruce?'ARG × COL':favs[j];
+      const ncls=isCruce?'t-gold':(name==='Argentina'?'t-arg':name==='Colombia'?'t-col':'');
+      boxes+=`<rect class="bx ${nc}" x="${x}" y="${y}" width="${w}" height="40" rx="4"/>`+
+        `<text class="pname ${ncls}" x="${x+w/2}" y="${cy-1}" text-anchor="middle">${name}</text>`+
+        `<text class="code" x="${x+w/2}" y="${cy+13}" text-anchor="middle">M${codes[j]}</text>`;
+    });
+  }
+  deep('r16',[0,1,2,3,4,5,6,7].map(c16),r16c,fav16);
+  deep('qf',[0,1,2,3].map(cqf),qfc,favqf);
+  deep('sf',[0,1].map(csf),sfc,favsf);
+  // final
+  {const x=X.fin,w=W.fin,cy=cfin,y=cy-22;
+   const cruceFinal=!colFirst;
+   const main=cruceFinal?'ARG × COL':champ;
+   const mcls=cruceFinal?'t-gold':(champ==='Argentina'?'t-arg':champ==='Colombia'?'t-col':'t-gold');
+   boxes+=`<rect class="bx gold" x="${x}" y="${y}" width="${w}" height="44" rx="4"/>`+
+     `<text class="pname ${mcls}" x="${x+w/2}" y="${cy-4}" text-anchor="middle" style="font-size:11px">${main}</text>`+
+     `<text class="code" x="${x+w/2}" y="${cy+11}" text-anchor="middle">FINAL · M104</text>`+
+     `<text class="cup t-gold" x="${x+w/2}" y="${cy+42}" text-anchor="middle">🏆 ${cruceFinal?'CRUCE POSIBLE':'CAMPEÓN PROY.'}</text>`;}
+
+  // column labels
+  const labels=[['32avos',81],['Octavos',276],['Cuartos',460],['Semis',644],['Final',839]];
+  let labs=labels.map(([t,x])=>`<text class="lab" x="${x}" y="30" text-anchor="middle">${t.toUpperCase()}</text>`).join('');
+
+  const pat=`<pattern id="wc26" width="54" height="54" patternUnits="userSpaceOnUse">
+    <rect class="pm" x="5" y="5" width="16" height="16"/>
+    <path class="pm" d="M49 5 a16 16 0 0 1 -16 16 v-16 z"/>
+    <path class="pm" d="M5 49 a16 16 0 0 1 16 -16 h-16 z"/>
+    <rect class="pm" x="33" y="33" width="16" height="16"/></pattern>`;
+
+  return `<svg class="brk" viewBox="0 0 1024 884" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cuadro de cruces del Mundial 2026">
+    <defs>${pat}</defs>
+    <rect width="1024" height="884" fill="url(#wc26)"/>
+    ${labs}${gray}${hi}${boxes}
+  </svg>`;
+}
+
+function crossHTML(){
+  const colPos=col==='lose'?'2°':'1°';
+  const meet=col!=='lose';
+  const c=$('#cross');
+  c.className='verdict'+(meet?'':' final');
+  const glow='<div class="glow"></div>';
+  if(meet){
+    c.innerHTML=glow+`
+      <div class="kicker">⚡ Punto de cruce</div>
+      <h2>Se cruzan en <span class="goldtext">cuartos</span></h2>
+      <div class="sub">Los dos primeros caen en el <b>Cuarto D</b>. Si ambos pasan 32avos y octavos, el clásico llega en el <b>M100</b>.</div>
+      <div class="state"><span>ARG · <b>1° Grupo J</b></span><span>COL · <b>${colPos} Grupo K</b></span><span>mismo cuarto · misma mitad</span></div>`;
+  }else{
+    c.innerHTML=glow+`
+      <div class="kicker">↔ Ramas opuestas</div>
+      <h2>Se cruzan en la <em style="color:var(--red)">final</em></h2>
+      <div class="sub">Colombia pierde y baja a <b>2° del Grupo K</b>: se muda al <b>Cuarto B</b>, la rama de España, mitad superior. Argentina queda en la inferior. Solo se ven en la final.</div>
+      <div class="state"><span>ARG · <b>1° J</b> · mitad inferior</span><span>COL · <b>2° K</b> · mitad superior</span></div>`;
+  }
+}
+
+function render(){
+  document.querySelectorAll('.seg').forEach(seg=>{
+    const val=seg.dataset.team==='arg'?arg:col;
+    seg.querySelectorAll('button').forEach(b=>{
+      const on=b.dataset.out===val;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});
+  });
+  $('#argPos').innerHTML=`→ <b>1° del Grupo J</b>${arg==='lose'?' · sale 1° igual (DG)':''}`;
+  $('#colPos').innerHTML=`→ <b>${col==='lose'?'2°':'1°'} del Grupo K</b>`;
+  crossHTML();
+  $('#argRoute').innerHTML=`<div class="rband arg"><span class="nm">Argentina</span><span class="pp">1° Grupo J</span></div>`+argRoute().map(stepHTML).join('');
+  $('#colRoute').innerHTML=`<div class="rband col"><span class="nm">Colombia</span><span class="pp">${col==='lose'?'2°':'1°'} Grupo K</span></div>`+colRoute().map(stepHTML).join('');
+  $('#quarters').innerHTML=quarters().map(quarterHTML).join('');
+  $('#bracketTree').innerHTML=buildBracket();
+}
+
+document.querySelectorAll('.seg button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    if(b.parentElement.dataset.team==='arg')arg=b.dataset.out;else col=b.dataset.out;render();});
+});
+document.querySelectorAll('.preset').forEach(p=>{
+  p.addEventListener('click',()=>{arg=p.dataset.a;col=p.dataset.c;render();});
+});
+
+/* theme toggle */
+let theme='dark';
+const tb=$('#themeBtn');
+tb.addEventListener('click',()=>{
+  theme = theme==='dark' ? 'light' : 'dark';
+  if(theme==='light') document.documentElement.setAttribute('data-theme','light');
+  else document.documentElement.removeAttribute('data-theme');
+  tb.setAttribute('aria-pressed', theme==='light');
+  tb.querySelector('.ti').textContent = theme==='dark' ? '☾' : '☀';
+  tb.querySelector('.tlabel').textContent = theme==='dark' ? 'Oscuro' : 'Claro';
+});
+
+render();
+</script>
+</body>
+</html>
